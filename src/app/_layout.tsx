@@ -1,18 +1,50 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { useEffect } from 'react';
+import { Stack, usePathname, useSegments, useRouter } from 'expo-router';
+import { PaperProvider } from 'react-native-paper';
+import { useFonts } from 'expo-font';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AuthProvider, useAuth } from '@/features/auth/presentation/hooks/AuthProvider';
+import { theme } from '@/shared/theme/theme';
 
-SplashScreen.preventAutoHideAsync();
+// Redirección según la sesión: sin sesión -> login, cliente -> productos, vendedor -> conversaciones.
+function useAuthRedirect() {
+  const { user, loading } = useAuth();
+  const segments = useSegments();
+  const pathname = usePathname();
+  const router = useRouter();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const inAuthGroup = segments[0] === '(auth)';
+  const atRoot = pathname === '/';
+  const homeHref = user?.role === 'seller' ? '/(app)/conversations' : '/(app)/products';
+
+  useEffect(() => {
+    if (loading) return;
+    if (!user && !inAuthGroup) {
+      router.replace('/(auth)/login');
+    } else if (user && (inAuthGroup || atRoot)) {
+      router.replace(homeHref);
+    }
+  }, [loading, user, inAuthGroup, atRoot, homeHref, router]);
+}
+
+function RootNavigator() {
+  useAuthRedirect();
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
+
+export default function RootLayout() {
+  const [, fontError] = useFonts({
+    Nunito: require('../../assets/fonts/Nunito-Variable.ttf'),
+    'Nunito Sans': require('../../assets/fonts/NunitoSans-Variable.ttf'),
+  });
+
+  if (fontError) throw fontError;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <PaperProvider theme={theme}>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </PaperProvider>
   );
 }

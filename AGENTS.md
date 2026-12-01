@@ -1,41 +1,38 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Reglas del proyecto: Chat de productos (Expo + TypeScript + Clean Architecture)
 
-## Expo has changed — do not trust your training data
+## Estructura
+- src/app: SOLO rutas de Expo Router (import + export default de una pantalla). Sin lógica.
+- src/features/<feature>/{domain,data,presentation}: arquitectura Clean por feature.
+- src/shared: piezas compartidas (supabase/client, di/container, theme, errors).
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Dependencias (regla inviolable: solo hacia adentro)
+- domain/: TypeScript puro. PROHIBIDO importar react, react-native, expo, @supabase/*,
+  appwrite ni nada de data/ o presentation/.
+- data/: puede importar domain/ y SDKs de backend. PROHIBIDO importar presentation/.
+- presentation/: puede importar domain/ (tipos) y shared/di/container.
+  PROHIBIDO importar data/ o cualquier SDK de backend.
+- @supabase/supabase-js solo se importa en shared/supabase/client.ts y en data/datasources/Supabase*.ts.
+- - Una feature solo puede importar el domain/ de otra feature.
+  ÚNICA EXCEPCIÓN: presentation puede importar `useAuth` desde
+  `@/features/auth/presentation/hooks/AuthProvider` para obtener la sesión.
+- Solo shared/di/container.ts puede instanciar datasources y repositorios.
+- src/shared/ui: componentes de interfaz reutilizables y sin lógica. Solo reciben props.
+  PROHIBIDO importar features/, container o @supabase.
+- Las rutas src/app/**/_layout.tsx solo pueden cambiar en lo visual (encabezados, colores),
+  nunca la lógica de redirección.
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+## Estilo
+- Un caso de uso por archivo: clase con constructor(repo) y método execute(...).
+- Entidades: tipos con propiedades readonly, sin lógica de framework.
+- Contratos de repositorio: interface en domain. Tiempo real: callback + Unsubscribe.
+- Datasources: interface + implementación concreta. Devuelven DTO (snake_case); los mappers
+  convierten DTO -> entidad.
+- Errores: el RepositoryImpl traduce errores del SDK a AppError.
+- UI: React Native Paper con el tema de shared/theme. Sin lógica de negocio en pantallas.
+- Código y nombres en inglés; textos de la UI en español. Comentarios breves.
+- Imports con alias @/ (apunta a src/).
 
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
-
-Run lint and typecheck before declaring any task done.
-
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+## Flujo de trabajo
+- Haz SOLO lo que pide cada prompt y toca únicamente los archivos indicados.
+- No instales paquetes salvo los que el prompt indique.
+- Al terminar ejecuta `npx tsc --noEmit` y `npx expo lint` y corrige errores.
