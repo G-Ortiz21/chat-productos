@@ -1,4 +1,4 @@
-import { SupabaseAuthDataSource } from '@/features/auth/data/datasources/SupabaseAuthDataSource';
+import { AppwriteAuthDataSource } from '@/features/auth/data/datasources/AppwriteAuthDataSource';
 import { AuthRepositoryImpl } from '@/features/auth/data/repositories/AuthRepositoryImpl';
 import { GetCurrentUser } from '@/features/auth/domain/usecases/GetCurrentUser';
 import { ObserveAuthState } from '@/features/auth/domain/usecases/ObserveAuthState';
@@ -6,8 +6,8 @@ import { SignIn } from '@/features/auth/domain/usecases/SignIn';
 import { SignOut } from '@/features/auth/domain/usecases/SignOut';
 import { SignUp } from '@/features/auth/domain/usecases/SignUp';
 
-import { SupabaseChatDataSource } from '@/features/chat/data/datasources/SupabaseChatDataSource';
-import { SupabaseProductDataSource } from '@/features/chat/data/datasources/SupabaseProductDataSource';
+import { AppwriteChatDataSource } from '@/features/chat/data/datasources/AppwriteChatDataSource';
+import { AppwriteProductDataSource } from '@/features/chat/data/datasources/AppwriteProductDataSource';
 import { ChatRepositoryImpl } from '@/features/chat/data/repositories/ChatRepositoryImpl';
 import { ProductRepositoryImpl } from '@/features/chat/data/repositories/ProductRepositoryImpl';
 
@@ -19,9 +19,9 @@ import { SubscribeToMessages } from '@/features/chat/domain/usecases/SubscribeTo
 import { SendMessage } from '@/features/chat/domain/usecases/SendMessage';
 
 // Único punto que instancia datasources y repositorios.
-const authRepository = new AuthRepositoryImpl(new SupabaseAuthDataSource());
-const chatDataSource = new SupabaseChatDataSource();
-const productDataSource = new SupabaseProductDataSource();
+const authRepository = new AuthRepositoryImpl(new AppwriteAuthDataSource());
+const chatDataSource = new AppwriteChatDataSource();
+const productDataSource = new AppwriteProductDataSource();
 const chatRepository = new ChatRepositoryImpl(chatDataSource);
 const productRepository = new ProductRepositoryImpl(productDataSource);
 
